@@ -1,5 +1,3 @@
-package ir.miare.androidcodechallenge.buildlogic
-
 import com.squareup.anvil.plugin.AnvilExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project

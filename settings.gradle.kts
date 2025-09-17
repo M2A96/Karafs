@@ -43,6 +43,6 @@ rootDirectories
 fun findModules(directory: File, depth: Int): List<String> =
     directory.walk()
         .maxDepth(depth)
-        .filter { it.isDirectory && File(it, "build.gradle.kts.kts.kts").exists() }
+        .filter { it.isDirectory && File(it, "build.gradle.kts").exists() }
         .map { it.toRelativeString(directory.parentFile).replace(File.separator, ":") }
         .toList()
