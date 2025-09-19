@@ -31,6 +31,8 @@
             <option value="$PROJECT_DIR$/core/data/remote" />
             <option value="$PROJECT_DIR$/core/designsystem" />
             <option value="$PROJECT_DIR$/core/di" />
+            <option value="$PROJECT_DIR$/core/tooling" />
+            <option value="$PROJECT_DIR$/core/tooling/extension" />
           </set>
         </option>
       </GradleProjectSettings>
