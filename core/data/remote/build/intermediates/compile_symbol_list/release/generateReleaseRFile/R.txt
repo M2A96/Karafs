@@ -1,0 +1,6 @@
+int string error_no_internet_connection 0x0
+int string error_request_timed_out 0x0
+int string error_resource_not_found 0x0
+int string error_server_error 0x0
+int string error_server_unknown 0x0
+int string error_unknown 0x0

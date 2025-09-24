@@ -18,6 +18,14 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.navigation.compose)
 
+    implementation(projects.core.data.local)
+    implementation(projects.core.data.remote)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.di)
+    implementation(projects.core.tooling.extension)
+
+    implementation(projects.feature.list.impl)
+
     kapt(libs.dagger.compiler)
     testImplementation(libs.junit)
 

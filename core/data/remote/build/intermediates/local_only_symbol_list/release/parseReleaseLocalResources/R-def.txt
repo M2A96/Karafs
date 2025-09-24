@@ -1,0 +1,8 @@
+R_DEF: Internal format may change without notice
+local
+string error_no_internet_connection
+string error_request_timed_out
+string error_resource_not_found
+string error_server_error
+string error_server_unknown
+string error_unknown

@@ -6,4 +6,6 @@ android {
 }
 dependencies {
     api(libs.bundles.coroutines)
+    api(projects.core.data.local)
+    api(libs.bundles.remote.builder)
 }
