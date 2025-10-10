@@ -1,6 +1,6 @@
 package ir.miare.androidcodechallenge.feature.list.impl.ui
 
-interface PlayersListUiEvent {
+sealed interface PlayersListUiEvent {
     data class ShowSnackbar(val message: String) : PlayersListUiEvent
-    data class NavigateToPlayerDetails(val name: String) : PlayersListUiEvent
+    data class NavigateToPlayerDetails(val playerId: String) : PlayersListUiEvent
 }

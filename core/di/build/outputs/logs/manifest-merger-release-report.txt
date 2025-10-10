@@ -1,16 +1,16 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml:2:13-83
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml:2:13-83
+ADDED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml:2:13-83
+INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml:2:13-83
 	package
-		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml
+		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
 	xmlns:android
-		ADDED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml:2:23-81
+		ADDED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml:2:23-81
 uses-sdk
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml reason: use-sdk injection requested
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml
+INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml reason: use-sdk injection requested
+INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
+INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
 	android:targetSdkVersion
-		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml
+		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
 	android:minSdkVersion
-		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest11696635269000956065.xml
+		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml

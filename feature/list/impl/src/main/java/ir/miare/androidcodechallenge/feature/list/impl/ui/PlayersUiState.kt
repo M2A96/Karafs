@@ -3,13 +3,11 @@ package ir.miare.androidcodechallenge.feature.list.impl.ui
 import ir.miare.androidcodechallenge.feature.list.impl.domain.model.LeagueSummary
 import ir.miare.androidcodechallenge.feature.list.impl.domain.model.SortOption
 
-// UI Models
 data class PlayerUiModel(
     val name: String,
-    val teamName: String,
-    val teamLogoUrl: String?,
-    val totalGoals: String,
-    val isFollowed: Boolean
+    val teamName: String,      // Flattened from team.name
+    val totalGoals: String,     // Formatted string with "goals" suffix
+    val isFollowed: Boolean     // Added for UI state
 )
 
 data class LeagueUiModel(
@@ -19,11 +17,16 @@ data class LeagueUiModel(
     val totalMatches: Int
 )
 
-// UI State
+data class LeagueSummaryUiModel(
+    val league: LeagueUiModel,
+    val players: List<PlayerUiModel>
+)
+
+
 sealed class PlayersUiState {
     object Loading : PlayersUiState()
     data class Success(
-        val leagues: List<LeagueSummary>,
+        val leagues: List<LeagueSummaryUiModel>,
         val sortOption: SortOption
     ) : PlayersUiState()
     data class Error(val message: String) : PlayersUiState()

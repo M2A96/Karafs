@@ -28,7 +28,6 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,13 +47,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.msh91.arcyto.details.impl.R
 import ir.miare.androidcodechallenge.core.design.theme.MiareTheme
 import ir.miare.androidcodechallenge.core.di.viewmodel.miareViewModel
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.League
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.LeagueSummary
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.Player
 import ir.miare.androidcodechallenge.feature.list.impl.domain.model.SortOption
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.Team
 
-// Route Composable
 @Composable
 fun PlayersRoute(
     onNavigateBack: () -> Unit,
@@ -62,39 +56,46 @@ fun PlayersRoute(
     modifier: Modifier = Modifier,
     viewModel: PlayersViewModel = miareViewModel(),
 ) {
-    LaunchedEffect(Unit) {
-//        viewModel.loadPlayers()
-    }
-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is PlayersListUiEvent.ShowSnackbar -> {
+                    // Handle snackbar - pass to parent or show here
+                }
+                is PlayersListUiEvent.NavigateToPlayerDetails -> {
+                    // Handle navigation to player details
+                }
+            }
+        }
+    }
 
     PlayersScreen(
         uiState = uiState,
         onFollowToggle = viewModel::onFollowToggle,
         onSortChanged = viewModel::onSortChanged,
-        onPageChanged = { page, sortOption -> /* viewModel.loadPage(page, sortOption) */},
+        onItemClick = viewModel::onItemClick,
         onNavigateToFollowedPlayers = onNavigateToFollowedPlayers,
         onNavigateBack = onNavigateBack,
         modifier = modifier
     )
 }
 
-// Main Screen Composable
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlayersScreen(
     uiState: PlayersUiState,
     onFollowToggle: (String) -> Unit,
     onSortChanged: (SortOption) -> Unit,
-    onPageChanged: (Int, SortOption) -> Unit,
+    onItemClick: (String) -> Unit,
     onNavigateToFollowedPlayers: () -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column {
         PlayersTopBar(
-            onNavigateBack,
-            onNavigateToFollowedPlayers
+            onNavigateBack = onNavigateBack,
+            onNavigateToFollowedPlayers = onNavigateToFollowedPlayers
         )
         Box(
             modifier = modifier
@@ -107,7 +108,7 @@ internal fun PlayersScreen(
                     uiState = uiState,
                     onFollowToggle = onFollowToggle,
                     onSortChanged = onSortChanged,
-                    onPageChanged = onPageChanged
+                    onItemClick = onItemClick
                 )
                 is PlayersUiState.Error -> PlayersScreenError(uiState.message)
             }
@@ -115,7 +116,6 @@ internal fun PlayersScreen(
     }
 }
 
-// Top Bar
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun PlayersTopBar(
@@ -153,13 +153,12 @@ private fun PlayersTopBar(
     )
 }
 
-// Content
 @Composable
 private fun PlayersContent(
     uiState: PlayersUiState.Success,
     onFollowToggle: (String) -> Unit,
     onSortChanged: (SortOption) -> Unit,
-    onPageChanged: (Int, SortOption) -> Unit,
+    onItemClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -170,6 +169,7 @@ private fun PlayersContent(
             modifier = Modifier.padding(16.dp)
         )
 
+        // Leagues with players list
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
@@ -178,6 +178,7 @@ private fun PlayersContent(
                 LeagueWithPlayersItem(
                     leagueSummary = leagueSummary,
                     onFollowToggle = onFollowToggle,
+                    onItemClick = onItemClick,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
@@ -185,7 +186,6 @@ private fun PlayersContent(
     }
 }
 
-// Sort Dropdown
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SortDropdown(
@@ -219,7 +219,7 @@ private fun SortDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            SortOption.values().forEach { sortOption ->
+            SortOption.entries.forEach { sortOption ->
                 DropdownMenuItem(
                     text = { Text(sortOption.displayName) },
                     onClick = {
@@ -232,11 +232,11 @@ private fun SortDropdown(
     }
 }
 
-// League with Players Item
 @Composable
 private fun LeagueWithPlayersItem(
-    leagueSummary: LeagueSummary,
+    leagueSummary: LeagueSummaryUiModel,
     onFollowToggle: (String) -> Unit,
+    onItemClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -253,12 +253,13 @@ private fun LeagueWithPlayersItem(
                 league = leagueSummary.league,
                 modifier = Modifier.fillMaxWidth()
             )
-            
+
             // Players list
             leagueSummary.players.forEach { player ->
                 PlayerItem(
                     player = player,
                     onFollowToggle = onFollowToggle,
+                    onItemClick = onItemClick,
                     modifier = Modifier.padding(top = 12.dp)
                 )
             }
@@ -266,10 +267,9 @@ private fun LeagueWithPlayersItem(
     }
 }
 
-// League Header
 @Composable
 private fun LeagueHeader(
-    league: League,
+    league: LeagueUiModel,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -287,7 +287,7 @@ private fun LeagueHeader(
             fontWeight = FontWeight.Bold,
             color = colorScheme.onPrimaryContainer
         )
-        
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -297,7 +297,7 @@ private fun LeagueHeader(
                 style = typography.bodyMedium,
                 color = colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
             )
-            
+
             Text(
                 text = "Rank: ${league.rank}",
                 style = typography.bodyMedium,
@@ -305,7 +305,7 @@ private fun LeagueHeader(
                 color = colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
             )
         }
-        
+
         Text(
             text = "Total Matches: ${league.totalMatches}",
             style = typography.bodySmall,
@@ -315,108 +315,78 @@ private fun LeagueHeader(
     }
 }
 
-// Player Item
 @Composable
 private fun PlayerItem(
-    player: Player,
+    player: PlayerUiModel,
     onFollowToggle: (String) -> Unit,
+    onItemClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Player info
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp)
-        ) {
-            Text(
-                text = player.name,
-                style = typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface
-            )
-            Text(
-                text = player.team.name,
-                style = typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = "${player.totalGoal} goals",
-                style = typography.bodySmall,
-                color = colorScheme.primary,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        // Follow button
-        IconButton(
-            onClick = { onFollowToggle(player.name) },
-            modifier = Modifier
-                .size(40.dp)
-                .background(colorScheme.surfaceVariant.copy(alpha = 0.3f), CircleShape)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_favorite),
-                contentDescription = "Follow",
-                tint = colorScheme.primary
-            )
-        }
-    }
-}
-
-// Pagination Controls
-@Composable
-private fun PaginationControls(
-    currentPage: Int,
-    totalPages: Int,
-    hasNextPage: Boolean,
-    onPageChanged: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
+    Card(
+        onClick = { onItemClick(player.name) },
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Previous button
-        TextButton(
-            onClick = { onPageChanged(currentPage - 1) },
-            enabled = currentPage > 1
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = "Previous page"
-            )
-            Text("Previous")
-        }
-
-        // Page indicator
-        Text(
-            text = "Page $currentPage of $totalPages",
-            style = typography.bodyMedium,
-            color = colorScheme.onBackground
+        colors = CardDefaults.cardColors(
+            containerColor = colorScheme.surface
         )
-
-        // Next button
-        TextButton(
-            onClick = { onPageChanged(currentPage + 1) },
-            enabled = hasNextPage
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Next")
-            Icon(
-                painter = painterResource(R.drawable.ic_favorite_filled),
-                contentDescription = "Next page"
-            )
+            // Player info
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp)
+            ) {
+                Text(
+                    text = player.name,
+                    style = typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.onSurface
+                )
+                Text(
+                    text = player.teamName,
+                    style = typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "${player.totalGoals} goals",
+                    style = typography.bodySmall,
+                    color = colorScheme.primary,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
+            // Follow button
+            IconButton(
+                onClick = { onFollowToggle(player.name) },
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        color = if (player.isFollowed) {
+                            colorScheme.primaryContainer
+                        } else {
+                            colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                        },
+                        shape = CircleShape
+                    )
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (player.isFollowed) R.drawable.ic_favorite_filled
+                        else R.drawable.ic_favorite
+                    ),
+                    contentDescription = if (player.isFollowed) "Unfollow" else "Follow",
+                    tint = if (player.isFollowed) colorScheme.primary else colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
 
-// Loading State
 @Composable
 private fun PlayersListLoading() {
     Box(
@@ -427,7 +397,6 @@ private fun PlayersListLoading() {
     }
 }
 
-// Error State
 @Composable
 fun PlayersScreenError(message: String, modifier: Modifier = Modifier) {
     Box(
@@ -446,54 +415,63 @@ fun PlayersScreenError(message: String, modifier: Modifier = Modifier) {
     }
 }
 
+// ============================================================================
 // Preview
+// ============================================================================
+
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 fun PlayersScreenPreview() {
     MiareTheme {
         val sampleLeagues = listOf(
-            LeagueSummary(
-                league = League(
+            LeagueSummaryUiModel(
+                league = LeagueUiModel(
                     name = "Premier League",
                     country = "England",
                     rank = 1,
                     totalMatches = 380
                 ),
                 players = listOf(
-                    Player(
+                    PlayerUiModel(
                         name = "Erling Haaland",
-                        totalGoal = 36,
-                        team = Team("Manchester City", 1)
+                        totalGoals = "36",
+                        teamName = "Manchester City",
+                        isFollowed = true
                     ),
-                    Player(
+                    PlayerUiModel(
                         name = "Harry Kane",
-                        totalGoal = 30,
-                        team = Team("Tottenham Hotspur", 4)
+                        totalGoals = "30",
+                        teamName = "Tottenham Hotspur",
+                        isFollowed = false
                     ),
-                    Player(
+                    PlayerUiModel(
                         name = "Mohamed Salah",
-                        totalGoal = 25,
-                        team = Team("Liverpool", 2)
+                        totalGoals = "25",
+                        teamName = "Liverpool",
+                        isFollowed = true
                     )
                 )
             ),
-            LeagueSummary(
-                league = League(
+            LeagueSummaryUiModel(
+                league = LeagueUiModel(
                     name = "La Liga",
                     country = "Spain",
                     rank = 2,
                     totalMatches = 380
                 ),
                 players = listOf(
-                    Player(
+                    PlayerUiModel(
                         name = "Robert Lewandowski",
-                        totalGoal = 28,
-                        team = Team("Barcelona", 1)
+                        totalGoals = "28",
+                        teamName = "Barcelona",
+                        isFollowed = false
                     ),
-                    Player(
+                    PlayerUiModel(
                         name = "Karim Benzema",
-                        totalGoal = 23,
-                        team = Team("Real Madrid", 2)
+                        totalGoals = "23",
+                        teamName = "Real Madrid",
+                        isFollowed = true
                     )
                 )
             )
@@ -506,9 +484,9 @@ fun PlayersScreenPreview() {
             ),
             onFollowToggle = {},
             onSortChanged = {},
-            onPageChanged = { _, _ -> },
-            {},
-            {}
+            onItemClick = {},
+            onNavigateToFollowedPlayers = {},
+            onNavigateBack = {}
         )
     }
 }

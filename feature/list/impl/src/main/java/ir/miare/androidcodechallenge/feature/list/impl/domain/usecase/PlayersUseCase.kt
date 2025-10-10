@@ -20,6 +20,6 @@ interface PlayersUseCase {
     }
     
     interface GetFollowedPlayersUseCase {
-        operator fun invoke(unit: Unit): Flow<Result<Set<String>>>
+        operator fun invoke(): Flow<Result<Set<String>>>
     }
 }
