@@ -1,16 +1,16 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml:2:13-83
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml:2:13-83
+ADDED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml:2:13-83
+INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml:2:13-83
 	package
-		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
+		INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml
 	xmlns:android
-		ADDED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml:2:23-81
+		ADDED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml:2:23-81
 uses-sdk
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml reason: use-sdk injection requested
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
-INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
+INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml reason: use-sdk injection requested
+INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml
+INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml
 	android:targetSdkVersion
-		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
+		INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml
 	android:minSdkVersion
-		INJECTED from /Users/mac/StudioProjects/AndroidAssignment/core/di/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest17003837039224972671.xml
+		INJECTED from C:\Users\m.ataei\StudioProjects\Miare-Code-Challenge\core\di\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest17535889395833091796.xml

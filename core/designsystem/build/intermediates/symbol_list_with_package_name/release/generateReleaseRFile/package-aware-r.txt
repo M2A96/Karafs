@@ -1,1 +1,4 @@
 ir.miare.androidcodechallenge.core.design
+drawable ic_arrow_back
+drawable ic_favorite
+drawable ic_favorite_filled

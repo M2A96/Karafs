@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,15 +46,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.msh91.arcyto.details.impl.R
 import ir.miare.androidcodechallenge.core.design.theme.MiareTheme
 import ir.miare.androidcodechallenge.core.di.viewmodel.miareViewModel
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.SortOption
+import ir.miare.androidcodechallenge.core.domain.model.SortOption
+import ir.miare.androidcodechallenge.feature.favourite.api.navigation.FavouritesRouteRequest
+import ir.miare.androidcodechallenge.feature.list.impl.R
 
 @Composable
 fun PlayersRoute(
     onNavigateBack: () -> Unit,
-    onNavigateToFollowedPlayers: () -> Unit,
+    onNavigateToFollowedPlayers: (FavouritesRouteRequest) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayersViewModel = miareViewModel(),
 ) {
@@ -62,10 +65,10 @@ fun PlayersRoute(
         viewModel.events.collect { event ->
             when (event) {
                 is PlayersListUiEvent.ShowSnackbar -> {
-                    // Handle snackbar - pass to parent or show here
+                    // Handle snackbar
                 }
-                is PlayersListUiEvent.NavigateToPlayerDetails -> {
-                    // Handle navigation to player details
+                is PlayersListUiEvent.NavigateToFollowedPlayers -> {
+                    onNavigateToFollowedPlayers(event.route)
                 }
             }
         }
@@ -76,8 +79,9 @@ fun PlayersRoute(
         onFollowToggle = viewModel::onFollowToggle,
         onSortChanged = viewModel::onSortChanged,
         onItemClick = viewModel::onItemClick,
-        onNavigateToFollowedPlayers = onNavigateToFollowedPlayers,
+        onNavigateToFollowedPlayers = viewModel::onFavouritesClick,
         onNavigateBack = onNavigateBack,
+        onLoadMore = viewModel::loadNextPage,
         modifier = modifier
     )
 }
@@ -90,6 +94,7 @@ internal fun PlayersScreen(
     onItemClick: (String) -> Unit,
     onNavigateToFollowedPlayers: () -> Unit,
     onNavigateBack: () -> Unit,
+    onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column {
@@ -108,7 +113,8 @@ internal fun PlayersScreen(
                     uiState = uiState,
                     onFollowToggle = onFollowToggle,
                     onSortChanged = onSortChanged,
-                    onItemClick = onItemClick
+                    onItemClick = onItemClick,
+                    onLoadMore = onLoadMore
                 )
                 is PlayersUiState.Error -> PlayersScreenError(uiState.message)
             }
@@ -131,19 +137,10 @@ private fun PlayersTopBar(
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
         },
-        navigationIcon = {
-            IconButton(onNavigateBack) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = "Back",
-                    tint = colorScheme.onBackground
-                )
-            }
-        },
         actions = {
             IconButton(onClick = onNavigateToFollowedPlayers) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_favorite_filled),
+                    painter = painterResource(ir.miare.androidcodechallenge.core.design.R.drawable.ic_favorite_filled),
                     contentDescription = "Followed Players",
                     tint = colorScheme.primary
                 )
@@ -159,8 +156,30 @@ private fun PlayersContent(
     onFollowToggle: (String) -> Unit,
     onSortChanged: (SortOption) -> Unit,
     onItemClick: (String) -> Unit,
+    onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val listState = rememberLazyListState()
+
+    // Detect when user reaches the end
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
+            val totalItems = listState.layoutInfo.totalItemsCount
+
+            lastVisibleItem != null &&
+                    lastVisibleItem.index >= totalItems - 3 && // Load when 3 items from bottom
+                    uiState.hasMoreData &&
+                    !uiState.isLoadingMore
+        }
+    }
+
+    LaunchedEffect(shouldLoadMore) {
+        if (shouldLoadMore) {
+            onLoadMore()
+        }
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         // Sort dropdown
         SortDropdown(
@@ -171,16 +190,49 @@ private fun PlayersContent(
 
         // Leagues with players list
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            items(uiState.leagues) { leagueSummary ->
+            items(
+                items = uiState.leagues,
+                key = { it.league.name }
+            ) { leagueSummary ->
                 LeagueWithPlayersItem(
                     leagueSummary = leagueSummary,
                     onFollowToggle = onFollowToggle,
                     onItemClick = onItemClick,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
+            }
+
+            // Loading indicator at bottom
+            if (uiState.isLoadingMore) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+            }
+
+            // End of list indicator
+            if (!uiState.hasMoreData && uiState.leagues.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "No more leagues to load",
+                        style = typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    )
+                }
             }
         }
     }
@@ -353,7 +405,7 @@ private fun PlayerItem(
                     color = colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "${player.totalGoals} goals",
+                    text = player.totalGoals,
                     style = typography.bodySmall,
                     color = colorScheme.primary,
                     fontWeight = FontWeight.Medium
@@ -376,8 +428,8 @@ private fun PlayerItem(
             ) {
                 Icon(
                     painter = painterResource(
-                        if (player.isFollowed) R.drawable.ic_favorite_filled
-                        else R.drawable.ic_favorite
+                        if (player.isFollowed) ir.miare.androidcodechallenge.core.design.R.drawable.ic_favorite_filled
+                        else ir.miare.androidcodechallenge.core.design.R.drawable.ic_favorite
                     ),
                     contentDescription = if (player.isFollowed) "Unfollow" else "Follow",
                     tint = if (player.isFollowed) colorScheme.primary else colorScheme.onSurfaceVariant
@@ -435,19 +487,19 @@ fun PlayersScreenPreview() {
                 players = listOf(
                     PlayerUiModel(
                         name = "Erling Haaland",
-                        totalGoals = "36",
+                        totalGoals = "36 goals",
                         teamName = "Manchester City",
                         isFollowed = true
                     ),
                     PlayerUiModel(
                         name = "Harry Kane",
-                        totalGoals = "30",
+                        totalGoals = "30 goals",
                         teamName = "Tottenham Hotspur",
                         isFollowed = false
                     ),
                     PlayerUiModel(
                         name = "Mohamed Salah",
-                        totalGoals = "25",
+                        totalGoals = "25 goals",
                         teamName = "Liverpool",
                         isFollowed = true
                     )
@@ -463,13 +515,13 @@ fun PlayersScreenPreview() {
                 players = listOf(
                     PlayerUiModel(
                         name = "Robert Lewandowski",
-                        totalGoals = "28",
+                        totalGoals = "28 goals",
                         teamName = "Barcelona",
                         isFollowed = false
                     ),
                     PlayerUiModel(
                         name = "Karim Benzema",
-                        totalGoals = "23",
+                        totalGoals = "23 goals",
                         teamName = "Real Madrid",
                         isFollowed = true
                     )
@@ -480,13 +532,16 @@ fun PlayersScreenPreview() {
         PlayersScreen(
             uiState = PlayersUiState.Success(
                 leagues = sampleLeagues,
-                sortOption = SortOption.GOALS_HIGH_TO_LOW
+                sortOption = SortOption.GOALS_HIGH_TO_LOW,
+                isLoadingMore = false,
+                hasMoreData = true
             ),
             onFollowToggle = {},
             onSortChanged = {},
             onItemClick = {},
             onNavigateToFollowedPlayers = {},
-            onNavigateBack = {}
+            onNavigateBack = {},
+            onLoadMore = {}
         )
     }
 }

@@ -7,15 +7,16 @@ import com.squareup.anvil.annotations.ContributesMultibinding
 import ir.miare.androidcodechallenge.core.di.common.CompositeErrorMapper
 import ir.miare.androidcodechallenge.core.di.scope.MainScreenScope
 import ir.miare.androidcodechallenge.core.di.viewmodel.ViewModelKey
+import ir.miare.androidcodechallenge.core.domain.model.League
+import ir.miare.androidcodechallenge.core.domain.model.LeagueSummary
+import ir.miare.androidcodechallenge.core.domain.model.Player
+import ir.miare.androidcodechallenge.core.domain.model.SortOption
 import ir.miare.androidcodechallenge.core.tooling.extension.coroutines.eventsFlow
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.League
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.LeagueSummary
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.Player
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.SortOption
-import ir.miare.androidcodechallenge.feature.list.impl.domain.usecase.FollowPlayerUseCase
-import ir.miare.androidcodechallenge.feature.list.impl.domain.usecase.GetFollowedPlayersUseCase
-import ir.miare.androidcodechallenge.feature.list.impl.domain.usecase.GetLeagueSummariesUseCase
-import ir.miare.androidcodechallenge.feature.list.impl.domain.usecase.UnfollowPlayerUseCase
+import ir.miare.androidcodechallenge.feature.favourite.api.navigation.FavouritesRouteRequest
+import ir.miare.androidcodechallenge.feature.list.impl.domain.FollowPlayerUseCase
+import ir.miare.androidcodechallenge.feature.list.impl.domain.GetFollowedPlayersUseCase
+import ir.miare.androidcodechallenge.feature.list.impl.domain.GetLeagueSummariesUseCase
+import ir.miare.androidcodechallenge.feature.list.impl.domain.UnfollowPlayerUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,7 +30,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class PlayersListConfig(
-    val defaultSortOption: SortOption = SortOption.NAME_ASC
+    val defaultSortOption: SortOption = SortOption.NAME_ASC,
+    val pageSize: Int = 2
 )
 
 /**
@@ -52,6 +54,12 @@ class PlayersViewModel @Inject constructor(
     private val config = PlayersListConfig()
     private val currentSort = MutableStateFlow(config.defaultSortOption)
 
+    // Pagination state
+    private val currentPage = MutableStateFlow(0)
+    private val allLeagues = MutableStateFlow<List<LeagueSummary>>(emptyList())
+    private val _isLoadingMore = MutableStateFlow(false)
+    private val hasMoreData = MutableStateFlow(true)
+
     val uiState: StateFlow<PlayersUiState>
 
     private val _events = viewModelScope.eventsFlow<PlayersListUiEvent>()
@@ -59,22 +67,32 @@ class PlayersViewModel @Inject constructor(
 
     init {
         uiState = combine(
-            getLeagueSummariesFlow(),
+            allLeagues,
             getFollowedPlayersFlow(),
-            currentSort
-        ) { leagueSummaries, followedPlayers, sortOption ->
-            Log.d("PlayersViewModel", "Combining flows - Followed: $followedPlayers")
-            val uiModels = leagueSummaries.map { it.toUiModel(followedPlayers) }
-            val sortedLeagues = sortLeagueSummaries(uiModels, sortOption)
-            PlayersUiState.Success(
-                leagues = sortedLeagues,
-                sortOption = sortOption
-            )
+            currentSort,
+            _isLoadingMore,
+            hasMoreData
+        ) { leagueSummaries, followedPlayers, sortOption, loading, hasMore ->
+            Log.d("PlayersViewModel", "Combining flows - Followed: $followedPlayers, Leagues: ${leagueSummaries.size}, Loading: $loading")
+
+            if (leagueSummaries.isEmpty() && !loading) {
+                // Return loading state until first page is loaded
+                PlayersUiState.Loading
+            } else {
+                val uiModels = leagueSummaries.map { it.toUiModel(followedPlayers) }
+                val sortedLeagues = sortLeagueSummaries(uiModels, sortOption)
+                PlayersUiState.Success(
+                    leagues = sortedLeagues,
+                    sortOption = sortOption,
+                    isLoadingMore = loading,
+                    hasMoreData = hasMore
+                )
+            }
         }
             .onEach { state ->
                 if (state is PlayersUiState.Success) {
                     val followedCount = state.leagues.flatMap { it.players }.count { it.isFollowed }
-                    Log.d("PlayersViewModel", "UI State updated - Followed players: $followedCount")
+                    Log.d("PlayersViewModel", "UI State updated - Followed players: $followedCount, Total leagues: ${state.leagues.size}, isLoadingMore: ${state.isLoadingMore}, hasMoreData: ${state.hasMoreData}")
                 }
             }
             .stateIn(
@@ -82,30 +100,74 @@ class PlayersViewModel @Inject constructor(
                 SharingStarted.WhileSubscribed(5000),
                 PlayersUiState.Loading,
             )
+
+        // Load first page after state flow is set up
+        loadNextPage()
     }
 
-    private fun getLeagueSummariesFlow() = flowOf(Unit)
-        .map {
-            getLeagueSummariesUseCase
-                .invoke()
-                .getOrElse { throwable ->
-                    handleError(throwable)
-                    emptyList()
-                }
+    /**
+     * Loads the next page of league summaries
+     * Prevents multiple simultaneous loads and respects hasMoreData flag
+     */
+    fun loadNextPage() {
+        // Check if already loading or no more data
+        if (_isLoadingMore.value) {
+            Log.d("PlayersViewModel", "Already loading, skipping")
+            return
         }
 
-    private fun getFollowedPlayersFlow(): Flow<Set<String>> = getFollowedPlayersUseCase
-        .invoke()
-        .onEach { result ->
-            Log.d("PlayersViewModel", "Followed players flow result: $result")
+        if (!hasMoreData.value) {
+            Log.d("PlayersViewModel", "No more data, skipping")
+            return
         }
-        .map { result ->
-            result.getOrElse { throwable ->
-                Log.e("PlayersViewModel", "Error getting followed players", throwable)
-                handleError(throwable)
-                emptySet()
+
+        viewModelScope.launch {
+            // Set loading flag FIRST to prevent race condition
+            _isLoadingMore.value = true
+            Log.d("PlayersViewModel", "Loading page: ${currentPage.value}")
+
+            try {
+                getLeagueSummariesUseCase(
+                    page = currentPage.value,
+                    pageSize = config.pageSize
+                )
+                    .onSuccess { paginatedLeagues ->
+                        Log.d("PlayersViewModel", "Loaded ${paginatedLeagues.data.size} leagues, hasMore: ${paginatedLeagues.hasMore}, total: ${paginatedLeagues.totalCount}")
+
+                        // Append new data to existing list
+                        val updatedList = allLeagues.value + paginatedLeagues.data
+                        allLeagues.value = updatedList
+
+                        // Update pagination state
+                        hasMoreData.value = paginatedLeagues.hasMore
+                        if (paginatedLeagues.hasMore) {
+                            currentPage.value += 1
+                        }
+                    }
+                    .onFailure { throwable ->
+                        Log.e("PlayersViewModel", "Error loading page ${currentPage.value}", throwable)
+                        handleError(throwable)
+                    }
+            } finally {
+                // Always reset loading flag
+                _isLoadingMore.value = false
             }
         }
+    }
+
+    private fun getFollowedPlayersFlow(): Flow<Set<String>> =
+        getFollowedPlayersUseCase
+            .invoke()
+            .onEach { result ->
+                Log.d("PlayersViewModel", "Followed players flow result: $result")
+            }
+            .map { result ->
+                result.getOrElse { throwable ->
+                    Log.e("PlayersViewModel", "Error getting followed players", throwable)
+                    handleError(throwable)
+                    emptySet()
+                }
+            }
 
     private fun LeagueSummary.toUiModel(followedPlayers: Set<String>): LeagueSummaryUiModel {
         return LeagueSummaryUiModel(
@@ -200,8 +262,14 @@ class PlayersViewModel @Inject constructor(
     }
 
     fun onItemClick(playerName: String) {
+        Log.d("PlayersViewModel", "onItemClick: clicked on $playerName")
+    }
+
+    fun onFavouritesClick() {
         viewModelScope.launch {
-            _events.emit(PlayersListUiEvent.NavigateToPlayerDetails(playerName))
+            _events.emit(PlayersListUiEvent.NavigateToFollowedPlayers(
+                FavouritesRouteRequest
+            ))
         }
     }
 

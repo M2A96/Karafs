@@ -1,7 +1,6 @@
 package ir.miare.androidcodechallenge.feature.list.impl.ui
 
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.LeagueSummary
-import ir.miare.androidcodechallenge.feature.list.impl.domain.model.SortOption
+import ir.miare.androidcodechallenge.core.domain.model.SortOption
 
 data class PlayerUiModel(
     val name: String,
@@ -27,7 +26,9 @@ sealed class PlayersUiState {
     object Loading : PlayersUiState()
     data class Success(
         val leagues: List<LeagueSummaryUiModel>,
-        val sortOption: SortOption
+        val sortOption: SortOption,
+        val isLoadingMore: Boolean = false,
+        val hasMoreData: Boolean = true
     ) : PlayersUiState()
     data class Error(val message: String) : PlayersUiState()
 }

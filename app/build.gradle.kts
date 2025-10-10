@@ -25,6 +25,7 @@ dependencies {
     implementation(projects.core.tooling.extension)
 
     implementation(projects.feature.list.impl)
+    implementation(projects.feature.favourite.impl)
 
     kapt(libs.dagger.compiler)
     testImplementation(libs.junit)

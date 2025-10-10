@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.msh91.arcyto.details.impl"
+    namespace = "ir.miare.androidcodechallenge.feature.list.impl"
 }
 
 dependencies {
@@ -14,8 +14,10 @@ dependencies {
     implementation(projects.core.di)
     implementation(projects.core.data.local)
     implementation(projects.core.data.remote)
+    implementation(projects.core.domain)
     implementation(projects.core.tooling.extension)
 
+    implementation(projects.feature.favourite.api)
     api(projects.feature.list.api)
 
     implementation(libs.bundles.coroutines)
