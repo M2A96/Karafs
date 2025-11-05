@@ -25,6 +25,8 @@ dependencies {
     compileOnly(libs.anvil.gradle.plugin)
     compileOnly(libs.kotlin.compose.gradle.plugin)
     compileOnly(libs.kotlin.gradle.plugin)
+    compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 tasks {
@@ -47,6 +49,10 @@ gradlePlugin {
         register("androidApplication") {
             id = "karafs.android.app"
             implementationClass = "AndroidAppConventionPlugin"
+        }
+        register("androidRoom") {
+            id = "karafs.android.room"
+            implementationClass = "AndroidRoomConventionPlugin"
         }
     }
 }
