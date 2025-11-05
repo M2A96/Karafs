@@ -22,11 +22,11 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AndroidCodeChallenge"
+rootProject.name = "AndroidTechChallenge"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "AndroidCodeChallenge"
+rootProject.name = "AndroidTechChallenge"
 include(":app")
 
 val rootDirectories = listOf(

@@ -1,5 +1,5 @@
 plugins {
-    id("miare.android.library")
+    id("karafs.android.library")
 }
 android {
     namespace = "ir.miare.androidcodechallenge.core.tooling.extension"

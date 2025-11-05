@@ -1,8 +1,8 @@
 import java.util.Properties
 
 plugins {
-    id("miare.android.library")
-    id("miare.anvil.library")
+    id("karafs.android.library")
+    id("karafs.anvil.library")
 }
 val localProperties = Properties().apply {
     val localPropertiesFile = rootProject.file("local.properties")

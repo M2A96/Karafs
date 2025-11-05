@@ -1,5 +1,5 @@
 plugins {
-    id("miare.android.app")
+    id("karafs.android.app")
     kotlin("kapt")
 }
 

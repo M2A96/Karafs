@@ -37,15 +37,15 @@ tasks {
 gradlePlugin {
     plugins {
         register("androidLibrary") {
-            id = "miare.android.library"
+            id = "karafs.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("anvilLibrary") {
-            id = "miare.anvil.library"
+            id = "karafs.anvil.library"
             implementationClass = "AnvilLibraryConventionPlugin"
         }
         register("androidApplication") {
-            id = "miare.android.app"
+            id = "karafs.android.app"
             implementationClass = "AndroidAppConventionPlugin"
         }
     }

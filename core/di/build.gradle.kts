@@ -1,6 +1,6 @@
 plugins {
-    id("miare.android.library")
-    id("miare.anvil.library")
+    id("karafs.android.library")
+    id("karafs.anvil.library")
     alias(libs.plugins.kotlin.compose)
 }
 

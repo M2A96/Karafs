@@ -1,5 +1,5 @@
 plugins {
-    id("miare.android.library")
+    id("karafs.android.library")
     alias(libs.plugins.kotlin.serialization)
 }
 
