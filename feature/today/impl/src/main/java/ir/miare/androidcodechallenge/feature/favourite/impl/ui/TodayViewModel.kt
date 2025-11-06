@@ -104,7 +104,8 @@ class TodayViewModel @Inject constructor(
             unit = unit,
             amount = amount,
             calories = amount * 10, // calories = amount × 10
-            createdAt = createdAt
+            createdAt = createdAt,
+            epochDay = epochDay
         )
     }
 
@@ -133,8 +134,8 @@ class TodayViewModel @Inject constructor(
                         foodTitle = foodTitle,
                         unit = unit,
                         amount = amount,
-                        epochDay = 0,
-                        createdAt = 0
+                        epochDay = editingLogValue.epochDay,
+                        createdAt = editingLogValue.createdAt
                     ),
                 )
             } else {

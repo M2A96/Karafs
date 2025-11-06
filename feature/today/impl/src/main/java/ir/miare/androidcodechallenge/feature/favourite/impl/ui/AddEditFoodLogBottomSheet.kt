@@ -10,6 +10,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetState
@@ -26,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ir.miare.androidcodechallenge.core.design.theme.KarafsTheme
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +50,6 @@ fun AddEditFoodLogBottomSheet(
                 editingLog = editingLog,
                 onSave = { foodTitle, unit, amount ->
                     onSave(foodTitle, unit, amount)
-                    onDismiss()
                 },
                 onCancel = onDismiss
             )
@@ -84,7 +86,7 @@ private fun AddEditFoodLogContent(
         // Title
         Text(
             text = if (editingLog != null) "Edit Food Log" else "Add Food Log",
-            style = MaterialTheme.typography.titleLarge,
+            style = typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 24.dp)
         )
@@ -140,8 +142,8 @@ private fun AddEditFoodLogContent(
         val caloriesPreview = amount.toIntOrNull()?.let { it * 10 } ?: 0
         Text(
             text = "Estimated Calories: $caloriesPreview kcal",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
+            style = typography.bodyMedium,
+            color = colorScheme.primary,
             fontWeight = FontWeight.Medium
         )
 
@@ -175,7 +177,7 @@ private fun AddEditFoodLogContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Cancel Button (optional)
+        // Cancel Button
         Button(
             onClick = onCancel,
             modifier = Modifier.fillMaxWidth(),
@@ -185,44 +187,5 @@ private fun AddEditFoodLogContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-    }
-}
-
-// ============================================================================
-// Preview
-// ============================================================================
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
-@Composable
-fun AddFoodLogBottomSheetPreview() {
-    KarafsTheme {
-        AddEditFoodLogBottomSheet(
-            isVisible = true,
-            editingLog = null,
-            onDismiss = {},
-            onSave = { _, _, _ -> }
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
-@Composable
-fun EditFoodLogBottomSheetPreview() {
-    KarafsTheme {
-        AddEditFoodLogBottomSheet(
-            isVisible = true,
-            editingLog = FoodLogUiModel(
-                id = "1",
-                foodTitle = "Grilled Chicken",
-                unit = "g",
-                amount = 200,
-                calories = 2000,
-                createdAt = System.currentTimeMillis()
-            ),
-            onDismiss = {},
-            onSave = { _, _, _ -> }
-        )
     }
 }

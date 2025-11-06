@@ -54,6 +54,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun TodayRoute(
@@ -61,6 +62,8 @@ fun TodayRoute(
     viewModel: TodayViewModel = miareViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val showBottomSheet by viewModel.showBottomSheet.collectAsStateWithLifecycle()
+    val editingLog by viewModel.editingLog.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -72,7 +75,8 @@ fun TodayRoute(
                 is TodayUiEvent.ShowUndoSnackbar -> {
                     val result = snackbarHostState.showSnackbar(
                         message = event.message,
-                        actionLabel = "UNDO"
+                        actionLabel = "UNDO",
+                        withDismissAction = true
                     )
                     if (result == SnackbarResult.ActionPerformed) {
                         viewModel.onUndoDelete()
@@ -90,7 +94,19 @@ fun TodayRoute(
         onDeleteClick = viewModel::onDeleteClick,
         modifier = modifier
     )
+
+    // BottomSheet for Add/Edit - Shows when FAB or Edit is clicked
+    AddEditFoodLogBottomSheet(
+        isVisible = showBottomSheet,
+        editingLog = editingLog,
+        onDismiss = viewModel::onDismissBottomSheet,
+        onSave = viewModel::onSaveFoodLog
+    )
 }
+
+// ============================================================================
+// MAIN SCREEN
+// ============================================================================
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -402,15 +418,11 @@ private fun TodayError(
     }
 }
 
-// ============================================================================
-// Preview
-// ============================================================================
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-fun TodayScreenPreview() {
+fun TodayScreenWithDataPreview() {
     KarafsTheme {
         val sampleLogs = listOf(
             FoodLogUiModel(
@@ -419,7 +431,8 @@ fun TodayScreenPreview() {
                 unit = "g",
                 amount = 200,
                 calories = 2000,
-                createdAt = System.currentTimeMillis()
+                createdAt = System.currentTimeMillis(),
+                epochDay = java.time.LocalDate.now().toEpochDay()
             ),
             FoodLogUiModel(
                 id = "2",
@@ -427,40 +440,15 @@ fun TodayScreenPreview() {
                 unit = "g",
                 amount = 150,
                 calories = 1500,
-                createdAt = System.currentTimeMillis()
-            ),
-            FoodLogUiModel(
-                id = "3",
-                foodTitle = "Mixed Salad",
-                unit = "g",
-                amount = 100,
-                calories = 1000,
-                createdAt = System.currentTimeMillis()
+                createdAt = System.currentTimeMillis(),
+                epochDay = java.time.LocalDate.now().toEpochDay()
             )
         )
 
         TodayScreen(
             uiState = TodayUiState.Success(
                 foodLogs = sampleLogs,
-                totalCalories = 4500
-            ),
-            snackbarHostState = remember { SnackbarHostState() },
-            onAddClick = {},
-            onEditClick = {},
-            onDeleteClick = {}
-        )
-    }
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview(showBackground = true)
-@Composable
-fun TodayScreenEmptyPreview() {
-    KarafsTheme {
-        TodayScreen(
-            uiState = TodayUiState.Success(
-                foodLogs = emptyList(),
-                totalCalories = 0
+                totalCalories = 3500
             ),
             snackbarHostState = remember { SnackbarHostState() },
             onAddClick = {},

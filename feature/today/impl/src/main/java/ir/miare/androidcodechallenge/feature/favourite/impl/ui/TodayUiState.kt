@@ -18,5 +18,6 @@ data class FoodLogUiModel(
     val unit: String,
     val amount: Int,
     val calories: Int,
-    val createdAt: Long
+    val createdAt: Long,
+    val epochDay: Long
 )

@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import io.m2a96.github.karafas.core.database.model.FoodLog
 import kotlinx.coroutines.flow.Flow
 
@@ -13,6 +14,9 @@ interface FoodLogDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOrIgnoreNewFoodLog(foodLog: FoodLog)
+
+    @Update
+    suspend fun updateFoodLog(foodLog: FoodLog)
 
     @Delete
     suspend fun deleteFoodLog(foodLog: FoodLog)

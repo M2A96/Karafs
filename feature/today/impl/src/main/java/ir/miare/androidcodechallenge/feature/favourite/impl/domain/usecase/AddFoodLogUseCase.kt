@@ -14,7 +14,7 @@ interface AddFoodLogUseCase {
         foodTitle: String,
         unit: String,
         amount: Int
-    ): Result<Unit>
+    ): Result<String>
 }
 
 @ContributesBinding(AppScope::class)
@@ -27,12 +27,12 @@ class AddFoodLogUseCaseImpl @Inject constructor(
         foodTitle: String,
         unit: String,
         amount: Int
-    ): Result<Unit> {
+    ): Result<String> {
         require(foodTitle.isNotBlank()) { "Food title cannot be blank" }
         require(amount > 0) { "Amount must be positive" }
 
         val foodLog = FoodLog(
-            id = id,
+            id = id.ifEmpty { java.util.UUID.randomUUID().toString() },
             epochDay = getTodayEpochDay(),
             foodTitle = foodTitle,
             unit = unit,
@@ -40,7 +40,7 @@ class AddFoodLogUseCaseImpl @Inject constructor(
             createdAt = System.currentTimeMillis()
         )
 
-        return foodLogRepository.updateFoodLog(foodLog)
+        return foodLogRepository.insertFoodLog(foodLog)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)

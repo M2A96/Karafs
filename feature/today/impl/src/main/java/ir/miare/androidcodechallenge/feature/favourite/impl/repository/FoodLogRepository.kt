@@ -108,7 +108,7 @@ class FoodLogRepositoryImpl @Inject constructor(
                 amount = foodLog.amount,
                 createdAt = foodLog.createdAt
             )
-            foodLogDao.insertOrIgnoreNewFoodLog(dbFoodLog) // Room's insert will replace if same ID
+            foodLogDao.updateFoodLog(dbFoodLog)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
