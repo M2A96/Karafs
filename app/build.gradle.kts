@@ -21,13 +21,15 @@ dependencies {
     implementation(projects.core.data.local)
     implementation(projects.core.data.remote)
     implementation(projects.core.designsystem)
+    implementation(projects.core.database)
     implementation(projects.core.di)
     implementation(projects.core.tooling.extension)
 
-    implementation(projects.feature.list.impl)
-    implementation(projects.feature.favourite.impl)
+    implementation(projects.feature.today.impl)
 
     kapt(libs.dagger.compiler)
+    kapt(libs.androidx.room.compiler)
+
     testImplementation(libs.junit)
 
     androidTestImplementation(libs.androidx.junit)

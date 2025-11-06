@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
-import ir.miare.androidcodechallenge.core.design.theme.MiareTheme
+import ir.miare.androidcodechallenge.core.design.theme.KarafsTheme
 import ir.miare.androidcodechallenge.di.getMainScreenComponentFactory
 import javax.inject.Inject
 
@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
             .inject(this)
         enableEdgeToEdge()
         setContent {
-            MiareTheme {
+            KarafsTheme {
                 MiareAppScreen(viewModelProviderFactory)
             }
         }

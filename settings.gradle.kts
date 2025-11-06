@@ -46,3 +46,4 @@ fun findModules(directory: File, depth: Int): List<String> =
         .filter { it.isDirectory && File(it, "build.gradle.kts").exists() }
         .map { it.toRelativeString(directory.parentFile).replace(File.separator, ":") }
         .toList()
+include(":core:database")

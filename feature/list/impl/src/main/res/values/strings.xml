@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="followed_players">Followed Players</string>
-    <string name="no_followed_players">You haven\'t followed any players yet</string>
-    <string name="retry">Retry</string>
-    <string name="title_players">Players</string>
-</resources>

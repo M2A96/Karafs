@@ -31,7 +31,7 @@ val ColorScheme.shimmering: Color
     get() = if (isSystemInDarkTheme()) DarkGray else LightGray
 
 @Composable
-fun MiareTheme(
+fun KarafsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
